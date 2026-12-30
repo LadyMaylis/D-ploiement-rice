@@ -1,189 +1,1539 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Détection de la Pyriculariose du Riz</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f4f7f6;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-            padding: 20px;
-        }
-        .card {
-            background: #ffffff;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-            max-width: 450px;
-            width: 100%;
-            text-align: center;
-        }
-        h1 {
-            font-size: 1.4rem;
-            color: #2c3e50;
-            margin-bottom: 10px;
-        }
-        p.subtitle {
-            color: #7f8c8d;
-            font-size: 0.9rem;
-            margin-bottom: 20px;
-        }
-        input[type="file"] {
-            display: block;
-            margin: 0 auto 15px auto;
-            padding: 10px;
-            border: 2px dashed #bdc3c7;
-            border-radius: 8px;
-            width: 100%;
-            box-sizing: border-box;
-            cursor: pointer;
-        }
-        #preview {
-            max-width: 100%;
-            max-height: 250px;
-            border-radius: 8px;
-            margin: 15px auto;
-            display: none;
-            object-fit: cover;
-            border: 1px solid #ddd;
-        }
-        button {
-            background-color: #27ae60;
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            border-radius: 8px;
-            font-size: 1rem;
-            font-weight: bold;
-            cursor: pointer;
-            width: 100%;
-            transition: background-color 0.3s;
-        }
-        button:hover {
-            background-color: #219150;
-        }
-        button:disabled {
-            background-color: #95a5a6;
-            cursor: not-allowed;
-        }
-        #result {
-            margin-top: 20px;
-            padding: 15px;
-            border-radius: 8px;
-            display: none;
-            text-align: left;
-        }
-        .saine {
-            background-color: #e8f8f5;
-            border-left: 5px solid #27ae60;
-            color: #1e8449;
-        }
-        .malade {
-            background-color: #fdedec;
-            border-left: 5px solid #e74c3c;
-            color: #b03a2e;
-        }
-        .error {
-            background-color: #fef9e7;
-            border-left: 5px solid #f39c12;
-            color: #9a7d0a;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#173f32">
+  <meta name="description" content="RiceCare - Analyse intelligente des feuilles de riz pour détecter la pyriculariose.">
+  <title>RiceCare — Rice Disease Detection</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --green-950: #102f25;
+      --green-900: #173f32;
+      --green-800: #205541;
+      --green-700: #2e7053;
+      --green-600: #43865f;
+      --green-100: #e6f0e7;
+      --green-50: #f2f7f0;
+      --cream: #fbfaf5;
+      --white: #ffffff;
+      --text: #20372d;
+      --muted: #758278;
+      --border: #e5e9e1;
+      --orange: #d58b43;
+      --red: #bd5550;
+      --shadow: 0 18px 50px rgba(27, 59, 43, .08);
+      --radius: 22px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "DM Sans", sans-serif;
+      color: var(--text);
+      background: var(--cream);
+      line-height: 1.6;
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    a { text-decoration: none; color: inherit; }
+
+    .container {
+      width: min(1160px, calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+    .section { padding: 100px 0; }
+
+    .section-heading {
+      max-width: 650px;
+      margin: 0 auto 48px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--green-700);
+      background: var(--green-100);
+      border-radius: 100px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow i { width: 15px; height: 15px; }
+
+    h1, h2, h3 {
+      font-family: "Manrope", sans-serif;
+      line-height: 1.15;
+      letter-spacing: -.04em;
+    }
+
+    h2 {
+      font-size: clamp(30px, 4vw, 44px);
+      color: var(--green-950);
+      margin-bottom: 16px;
+    }
+
+    .section-heading p {
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    /* NAVIGATION */
+    .navbar {
+      height: 78px;
+      display: flex;
+      align-items: center;
+      background: rgba(251, 250, 245, .94);
+      border-bottom: 1px solid rgba(229, 233, 225, .8);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(14px);
+    }
+
+    .nav-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--green-950);
+      font-family: "Manrope", sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -.05em;
+    }
+
+    .brand-icon {
+      width: 39px;
+      height: 39px;
+      border-radius: 13px;
+      background: var(--green-900);
+      color: white;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-icon i { width: 22px; height: 22px; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 34px;
+      font-size: 14px;
+      color: #627267;
+      font-weight: 600;
+    }
+
+    .nav-links a:hover { color: var(--green-700); }
+
+    .nav-cta {
+      background: var(--green-900);
+      color: white !important;
+      padding: 11px 18px;
+      border-radius: 100px;
+      transition: .2s;
+    }
+
+    .nav-cta:hover {
+      background: var(--green-700);
+      transform: translateY(-2px);
+    }
+
+    /* HERO */
+    .hero {
+      padding: 85px 0 95px;
+      overflow: hidden;
+      position: relative;
+      background:
+        radial-gradient(circle at 85% 20%, rgba(209, 225, 198, .45), transparent 30%),
+        var(--cream);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      align-items: center;
+      gap: 65px;
+    }
+
+    .hero-copy h1 {
+      color: var(--green-950);
+      font-size: clamp(42px, 5.5vw, 67px);
+      font-weight: 800;
+      margin-bottom: 24px;
+      max-width: 650px;
+    }
+
+    .hero-copy h1 span { color: var(--green-600); }
+
+    .hero-copy > p {
+      max-width: 510px;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.8;
+      margin-bottom: 32px;
+    }
+
+    .primary-btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      padding: 15px 23px;
+      border: 0;
+      border-radius: 100px;
+      background: var(--green-900);
+      color: white;
+      font-size: 15px;
+      font-weight: 700;
+      box-shadow: 0 10px 22px rgba(23, 63, 50, .18);
+      transition: .25s;
+    }
+
+    .primary-btn:hover {
+      background: var(--green-700);
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px rgba(23, 63, 50, .22);
+    }
+
+    .primary-btn i { width: 18px; height: 18px; }
+
+    .hero-note {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 22px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .hero-note i {
+      width: 16px;
+      height: 16px;
+      color: var(--green-600);
+    }
+
+    .hero-visual {
+      min-height: 430px;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .hero-art {
+      width: min(100%, 460px);
+      height: auto;
+      filter: drop-shadow(0 25px 35px rgba(32, 85, 65, .12));
+    }
+
+    .floating-card {
+      position: absolute;
+      background: white;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(229, 233, 225, .8);
+      border-radius: 17px;
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .floating-card.top { top: 45px; right: -5px; }
+    .floating-card.bottom { bottom: 45px; left: -15px; }
+
+    .floating-icon {
+      width: 39px;
+      height: 39px;
+      border-radius: 12px;
+      background: var(--green-50);
+      color: var(--green-700);
+      display: grid;
+      place-items: center;
+    }
+
+    .floating-icon i { width: 19px; height: 19px; }
+
+    .floating-card strong {
+      display: block;
+      font-size: 13px;
+      color: var(--green-950);
+    }
+
+    .floating-card small {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* HOW IT WORKS */
+    .steps-section { background: white; }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .step-card {
+      padding: 30px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: white;
+      transition: .25s;
+    }
+
+    .step-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow);
+    }
+
+    .step-number {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--green-600);
+      letter-spacing: .1em;
+      margin-bottom: 22px;
+    }
+
+    .step-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: var(--green-50);
+      color: var(--green-700);
+      display: grid;
+      place-items: center;
+      margin-bottom: 22px;
+    }
+
+    .step-icon i { width: 25px; height: 25px; }
+
+    .step-card h3 {
+      font-size: 19px;
+      margin-bottom: 10px;
+      color: var(--green-950);
+    }
+
+    .step-card p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    /* DIAGNOSTIC */
+    .diagnostic-section { background: var(--green-50); }
+
+    .diagnostic-wrapper {
+      max-width: 850px;
+      margin: 0 auto;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 38px;
+      box-shadow: var(--shadow);
+    }
+
+    .diagnostic-title {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .diagnostic-title h3 {
+      color: var(--green-950);
+      font-size: 24px;
+      margin-bottom: 9px;
+    }
+
+    .diagnostic-title p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .drop-zone {
+      border: 2px dashed #cbd9ca;
+      border-radius: 20px;
+      padding: 45px 25px;
+      text-align: center;
+      background: #fbfcf9;
+      transition: .2s;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .drop-zone:hover,
+    .drop-zone:focus-visible,
+    .drop-zone.dragover {
+      border-color: var(--green-600);
+      background: var(--green-50);
+    }
+
+    .upload-icon {
+      width: 64px;
+      height: 64px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 18px;
+      border-radius: 20px;
+      color: var(--green-700);
+      background: var(--green-100);
+    }
+
+    .upload-icon i { width: 29px; height: 29px; }
+
+    .drop-zone h4 {
+      color: var(--green-950);
+      font-size: 17px;
+      margin-bottom: 8px;
+    }
+
+    .drop-zone p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    .browse-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: white;
+      color: var(--green-800);
+      border: 1px solid #d6e2d4;
+      border-radius: 100px;
+      padding: 10px 17px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .browse-btn i { width: 16px; height: 16px; }
+
+    .file-rules {
+      font-size: 11px !important;
+      margin: 17px 0 0 !important;
+      color: #929d94 !important;
+    }
+
+    #imageInput { display: none; }
+
+    .preview-container {
+      display: none;
+      margin-top: 22px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      background: #fcfdfb;
+    }
+
+    .preview-container.visible { display: block; }
+
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .preview-header strong {
+      font-size: 13px;
+      color: var(--green-950);
+      overflow-wrap: anywhere;
+    }
+
+    .remove-btn {
+      border: 0;
+      background: #f8e9e7;
+      color: var(--red);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .remove-btn i { width: 17px; height: 17px; }
+
+    .preview-image {
+      display: block;
+      max-height: 310px;
+      max-width: 100%;
+      width: auto;
+      margin: auto;
+      border-radius: 13px;
+      object-fit: contain;
+    }
+
+    .analyze-btn {
+      display: flex;
+      width: 100%;
+      margin-top: 20px;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .analyze-btn:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .status-message {
+      display: none;
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin-top: 18px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .status-message.visible { display: block; }
+
+    .status-message.error {
+      background: #fff0ee;
+      color: #a4413b;
+      border: 1px solid #f3d5d1;
+    }
+
+    .status-message.info {
+      background: #eef5ef;
+      color: var(--green-800);
+      border: 1px solid #d8e8d9;
+    }
+
+    .status-message i {
+      width: 16px;
+      height: 16px;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    /* RESULT */
+    .result-card {
+      display: none;
+      margin-top: 28px;
+      padding: 25px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: #fff;
+    }
+
+    .result-card.visible {
+      display: block;
+      animation: appear .35s ease;
+    }
+
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .result-status-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .result-status-icon i { width: 24px; height: 24px; }
+
+    .result-status-icon.healthy {
+      color: #32764f;
+      background: #e6f3e9;
+    }
+
+    .result-status-icon.diseased {
+      color: #ae5947;
+      background: #fff0e8;
+    }
+
+    .result-top small {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      font-weight: 800;
+      letter-spacing: .08em;
+      margin-bottom: 3px;
+    }
+
+    .result-top h3 {
+      font-size: 21px;
+      color: var(--green-950);
+    }
+
+    .confidence-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 9px;
+    }
+
+    .confidence-row span:first-child { color: var(--muted); }
+
+    .confidence-row strong {
+      color: var(--green-900);
+      font-size: 16px;
+    }
+
+    .progress-track {
+      height: 9px;
+      background: #edf0eb;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 20px;
+      background: var(--green-600);
+      transition: width .7s ease;
+    }
+
+    .result-description {
+      margin-top: 20px;
+      background: var(--green-50);
+      padding: 17px;
+      border-radius: 13px;
+      color: #52665a;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .result-description strong {
+      color: var(--green-900);
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .disclaimer {
+      margin-top: 18px;
+      display: flex;
+      gap: 10px;
+      color: #8a8171;
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    .disclaimer i {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      color: var(--orange);
+    }
+
+    .reset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 20px;
+      padding: 10px 15px;
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      background: white;
+      color: var(--green-800);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .reset-btn i { width: 15px; height: 15px; }
+
+    /* ABOUT */
+    .about-grid {
+      display: grid;
+      grid-template-columns: .9fr 1.1fr;
+      gap: 65px;
+      align-items: center;
+    }
+
+    .about-illustration {
+      background: #e9f0e5;
+      border-radius: 28px;
+      min-height: 340px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .about-illustration svg {
+      width: 80%;
+      max-width: 340px;
+      height: auto;
+    }
+
+    .about-copy h2 { margin-bottom: 20px; }
+
+    .about-copy p {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.9;
+      margin-bottom: 15px;
+    }
+
+    .about-points {
+      list-style: none;
+      margin-top: 25px;
+      display: grid;
+      gap: 13px;
+    }
+
+    .about-points li {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--green-800);
+    }
+
+    .about-points i {
+      width: 19px;
+      height: 19px;
+      color: var(--green-600);
+    }
+
+    /* FOOTER */
+    footer {
+      background: var(--green-950);
+      color: white;
+      padding: 38px 0;
+    }
+
+    .footer-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: "Manrope", sans-serif;
+      font-weight: 800;
+      font-size: 19px;
+    }
+
+    .footer-brand i {
+      width: 22px;
+      height: 22px;
+      color: #b9d5a9;
+    }
+
+    footer p {
+      color: #b5c4b8;
+      font-size: 12px;
+    }
+
+    /* LOADING */
+    .spinner {
+      width: 17px;
+      height: 17px;
+      border: 2px solid rgba(255,255,255,.4);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 850px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 25px;
+      }
+
+      .hero-copy { text-align: center; }
+
+      .hero-copy > p {
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .hero-note { justify-content: center; }
+      .hero-visual { min-height: 350px; }
+      .steps-grid { grid-template-columns: 1fr; }
+
+      .about-grid {
+        grid-template-columns: 1fr;
+        gap: 35px;
+      }
+
+      .about-illustration { min-height: 280px; }
+    }
+
+    @media (max-width: 600px) {
+      .container { width: min(100% - 32px, 1160px); }
+      .section { padding: 70px 0; }
+      .navbar { height: 68px; }
+      .brand { font-size: 19px; }
+
+      .nav-links {
+        gap: 12px;
+        font-size: 12px;
+      }
+
+      .nav-links a:not(.nav-cta) { display: none; }
+
+      .nav-cta { padding: 9px 13px; }
+      .hero { padding: 65px 0 60px; }
+      .hero-copy h1 { font-size: 42px; }
+      .hero-copy > p { font-size: 15px; }
+      .hero-visual { min-height: 280px; }
+      .floating-card { padding: 10px; }
+      .floating-card.top { top: 10px; right: 0; }
+      .floating-card.bottom { bottom: 10px; left: 0; }
+      .floating-card strong { font-size: 11px; }
+      .floating-card small { font-size: 9px; }
+
+      .diagnostic-wrapper {
+        padding: 20px;
+        border-radius: 20px;
+      }
+
+      .drop-zone { padding: 35px 15px; }
+
+      .footer-content {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-<div class="card">
-    <h1>Diagnostic des feuilles de riz</h1>
-    <p class="subtitle">Importez une photo pour détecter la Pyriculariose</p>
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="#home" class="brand" aria-label="RiceCare accueil">
+        <span class="brand-icon"><i data-lucide="sprout"></i></span>
+        RiceCare
+      </a>
 
-    <input type="file" id="imageInput" accept="image/*">
-    <img id="preview" alt="Aperçu de la feuille de riz">
+      <nav class="nav-links" aria-label="Navigation principale">
+        <a href="#home">Accueil</a>
+        <a href="#how-it-works">Fonctionnement</a>
+        <a href="#about">À propos</a>
+        <a href="#diagnostic" class="nav-cta">Analyser une feuille</a>
+      </nav>
+    </div>
+  </header>
 
-    <button id="predictBtn">Analyser l'image</button>
+  <main>
 
-    <div id="result"></div>
-</div>
+    <section class="hero" id="home">
+      <div class="container hero-grid">
 
-<script>
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <i data-lucide="leaf"></i>
+            Rice Disease Detection
+          </div>
+
+          <h1>
+            Protect your rice.<br>
+            <span>Grow a better future.</span>
+          </h1>
+
+          <p>
+            Identifiez les signes de pyriculariose sur vos feuilles de riz
+            grâce à une analyse d'image assistée par intelligence artificielle.
+            Une première étape pour mieux surveiller la santé de vos cultures.
+          </p>
+
+          <a href="#diagnostic" class="primary-btn">
+            Commencer l'analyse
+            <i data-lucide="arrow-right"></i>
+          </a>
+
+          <div class="hero-note">
+            <i data-lucide="shield-check"></i>
+            Analyse basée sur un modèle de classification d'images.
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <svg class="hero-art" viewBox="0 0 500 460" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration de feuilles de riz">
+            <circle cx="250" cy="230" r="185" fill="#E8F0E3"/>
+            <circle cx="250" cy="230" r="145" fill="#D8E7D3"/>
+            <path d="M250 390C249 300 245 205 230 80" stroke="#477D54" stroke-width="7" stroke-linecap="round"/>
+            <path d="M247 320C180 282 124 220 105 143C183 154 235 218 247 320Z" fill="#6E9B64"/>
+            <path d="M244 278C299 226 343 163 348 92C277 121 245 186 244 278Z" fill="#39734D"/>
+            <path d="M251 375C304 337 350 284 369 221C302 235 262 289 251 375Z" fill="#83A96C"/>
+            <path d="M248 340C193 322 149 286 119 238" stroke="#D1E1C6" stroke-width="3" stroke-linecap="round"/>
+            <path d="M245 275C282 229 312 170 335 119" stroke="#BBD2AC" stroke-width="3" stroke-linecap="round"/>
+            <path d="M256 365C293 324 328 278 352 241" stroke="#D4E4C9" stroke-width="3" stroke-linecap="round"/>
+            <path d="M230 80C220 55 208 42 190 30" stroke="#477D54" stroke-width="5" stroke-linecap="round"/>
+            <path d="M348 92C365 66 381 55 402 50" stroke="#39734D" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="120" cy="112" r="9" fill="#D5A35E"/>
+            <circle cx="385" cy="153" r="7" fill="#D5A35E"/>
+            <circle cx="370" cy="335" r="10" fill="#D5A35E"/>
+            <path d="M95 352C117 336 140 333 158 342" stroke="#8EAA7A" stroke-width="4" stroke-linecap="round"/>
+            <path d="M354 60C367 45 386 41 400 45" stroke="#8EAA7A" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+
+          <div class="floating-card top">
+            <div class="floating-icon"><i data-lucide="scan-search"></i></div>
+            <div>
+              <strong>Image analysis</strong>
+              <small>AI-assisted detection</small>
+            </div>
+          </div>
+
+          <div class="floating-card bottom">
+            <div class="floating-icon"><i data-lucide="shield-check"></i></div>
+            <div>
+              <strong>Crop monitoring</strong>
+              <small>Rice leaf health</small>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="section steps-section" id="how-it-works">
+      <div class="container">
+
+        <div class="section-heading">
+          <div class="eyebrow">
+            <i data-lucide="workflow"></i>
+            Simple process
+          </div>
+          <h2>How does it work?</h2>
+          <p>
+            Trois étapes simples pour obtenir une première indication
+            sur l'état de santé d'une feuille de riz.
+          </p>
+        </div>
+
+        <div class="steps-grid">
+
+          <article class="step-card">
+            <div class="step-number">01 / UPLOAD</div>
+            <div class="step-icon"><i data-lucide="image-plus"></i></div>
+            <h3>Upload an image</h3>
+            <p>Choisissez une photo nette d'une feuille de riz depuis votre appareil.</p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-number">02 / ANALYZE</div>
+            <div class="step-icon"><i data-lucide="brain-circuit"></i></div>
+            <h3>AI analysis</h3>
+            <p>
+              L'image est envoyée au modèle de classification qui
+              analyse les caractéristiques visibles de la feuille.
+            </p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-number">03 / RESULT</div>
+            <div class="step-icon"><i data-lucide="clipboard-check"></i></div>
+            <h3>Get your result</h3>
+            <p>
+              Consultez la classe prédite, le score de confiance
+              et la description retournée par le modèle.
+            </p>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="section diagnostic-section" id="diagnostic">
+      <div class="container">
+
+        <div class="section-heading">
+          <div class="eyebrow">
+            <i data-lucide="microscope"></i>
+            Try RiceCare
+          </div>
+          <h2>Analyze your rice leaf</h2>
+          <p>
+            Importez une image de feuille de riz pour lancer l'analyse
+            avec notre modèle de détection.
+          </p>
+        </div>
+
+        <div class="diagnostic-wrapper">
+
+          <div class="diagnostic-title">
+            <h3>Upload your leaf image</h3>
+            <p>Ajoutez une image pour commencer le diagnostic.</p>
+          </div>
+
+          <input
+            type="file"
+            id="imageInput"
+            accept="image/jpeg,image/png,image/webp"
+          >
+
+          <div
+            class="drop-zone"
+            id="dropZone"
+            role="button"
+            tabindex="0"
+            aria-label="Choisir ou déposer une image de feuille de riz"
+          >
+            <div class="upload-icon">
+              <i data-lucide="cloud-upload"></i>
+            </div>
+
+            <h4>Drag and drop your image here</h4>
+            <p>Ou sélectionnez une image depuis votre appareil.</p>
+
+            <span class="browse-btn">
+              <i data-lucide="folder-open"></i>
+              Browse image
+            </span>
+
+            <p class="file-rules">
+              Formats acceptés : JPG, PNG, WEBP — Maximum : 10 MB
+            </p>
+          </div>
+
+          <div class="preview-container" id="previewContainer">
+            <div class="preview-header">
+              <strong id="fileName">Image sélectionnée</strong>
+              <button
+                class="remove-btn"
+                id="removeBtn"
+                type="button"
+                aria-label="Supprimer l'image"
+              >
+                <i data-lucide="x"></i>
+              </button>
+            </div>
+
+            <img
+              src=""
+              alt="Aperçu de la feuille de riz sélectionnée"
+              class="preview-image"
+              id="previewImage"
+            >
+          </div>
+
+          <button
+            class="primary-btn analyze-btn"
+            id="analyzeBtn"
+            type="button"
+            disabled
+          >
+            <i data-lucide="scan-search"></i>
+            Analyze image
+          </button>
+
+          <div class="status-message" id="statusMessage" role="status" aria-live="polite"></div>
+
+          <div class="result-card" id="resultCard" aria-live="polite">
+
+            <div class="result-top">
+              <div class="result-status-icon" id="resultStatusIcon">
+                <i data-lucide="check-circle"></i>
+              </div>
+
+              <div>
+                <small>Analysis result</small>
+                <h3 id="diagnosticName">Résultat</h3>
+              </div>
+            </div>
+
+            <div class="confidence-row">
+              <span>Model confidence</span>
+              <strong id="confidenceValue">0%</strong>
+            </div>
+
+            <div
+              class="progress-track"
+              role="progressbar"
+              aria-label="Score de confiance"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              id="confidenceTrack"
+            >
+              <div class="progress-fill" id="confidenceBar"></div>
+            </div>
+
+            <div class="result-description">
+              <strong>Model description</strong>
+              <p id="descriptionText"></p>
+            </div>
+
+            <div class="disclaimer">
+              <i data-lucide="alert-triangle"></i>
+              <p>
+                Ce résultat est une prédiction générée par un modèle
+                d'intelligence artificielle. Il ne constitue pas un
+                diagnostic agronomique définitif. En cas de doute,
+                demandez conseil à un spécialiste agricole.
+              </p>
+            </div>
+
+            <button class="reset-btn" id="resetBtn" type="button">
+              <i data-lucide="refresh-cw"></i>
+              Analyze another image
+            </button>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="container about-grid">
+
+        <div class="about-illustration">
+          <svg viewBox="0 0 350 320" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration végétale">
+            <circle cx="175" cy="160" r="130" fill="#D9E8D2"/>
+            <path d="M175 275V78" stroke="#477D54" stroke-width="7" stroke-linecap="round"/>
+            <path d="M175 200C115 181 82 132 80 78C140 95 173 142 175 200Z" fill="#6E9B64"/>
+            <path d="M175 166C226 143 257 99 260 49C209 64 179 108 175 166Z" fill="#39734D"/>
+            <path d="M175 244C223 226 253 193 268 148C218 159 184 194 175 244Z" fill="#83A96C"/>
+            <path d="M175 200L101 94" stroke="#D4E4C9" stroke-width="3" stroke-linecap="round"/>
+            <path d="M175 166L245 65" stroke="#BBD2AC" stroke-width="3" stroke-linecap="round"/>
+            <path d="M175 244L255 160" stroke="#D4E4C9" stroke-width="3" stroke-linecap="round"/>
+            <path d="M108 270H242" stroke="#A6BD9B" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div class="about-copy">
+          <div class="eyebrow">
+            <i data-lucide="info"></i>
+            About the project
+          </div>
+
+          <h2>Technology for healthier rice crops.</h2>
+
+          <p>
+            RiceCare est une interface de démonstration développée
+            autour d'un modèle de classification d'images de feuilles
+            de riz.
+          </p>
+
+          <p>
+            Le modèle utilisé distingue deux catégories :
+            les feuilles présentant la pyriculariose et les feuilles
+            classées comme saines.
+          </p>
+
+          <ul class="about-points">
+            <li><i data-lucide="check-circle-2"></i> Classification de deux catégories</li>
+            <li><i data-lucide="check-circle-2"></i> Analyse d'image par API</li>
+            <li><i data-lucide="check-circle-2"></i> Résultat accompagné d'un score de confiance</li>
+          </ul>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container footer-content">
+      <div class="footer-brand">
+        <i data-lucide="sprout"></i>
+        RiceCare
+      </div>
+
+      <p>Rice Disease Detection — AI-assisted rice leaf analysis.</p>
+      <p>© 2026 RiceCare. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    // API
     const API_URL = "https://rice-disease-detection-y5v7.onrender.com/predict";
 
-    const imageInput = document.getElementById("imageInput");
-    const preview = document.getElementById("preview");
-    const predictBtn = document.getElementById("predictBtn");
-    const resultDiv = document.getElementById("result");
+    async function sendImageToApi(file, signal) {
+      const formData = new FormData();
+      formData.append("file", file);
 
-    // 1. Afficher l'aperçu de l'image sélectionnée
-    imageInput.addEventListener("change", () => {
-        const file = imageInput.files[0];
-        if (file) {
-            preview.src = URL.createObjectURL(file);
-            preview.style.display = "block";
-            resultDiv.style.display = "none";
-        }
-    });
+      const response = await fetch(API_URL, {
+        method: "POST",
+        body: formData,
+        signal
+      });
 
-    // 2. Envoyer l'image à l'API FastAPI sur Render
-    predictBtn.addEventListener("click", async () => {
-        const file = imageInput.files[0];
-        if (!file) {
-            showResult("error", "Veuillez d'abord sélectionner une image.");
-            return;
-        }
+      const data = await response.json();
 
-        const formData = new FormData();
-        formData.append("file", file);
+      if (!response.ok) {
+        throw new Error(data.error || "Une erreur est survenue pendant l'analyse.");
+      }
 
-        predictBtn.disabled = true;
-        predictBtn.textContent = "Analyse en cours...";
-        resultDiv.style.display = "none";
-
-        try {
-            const response = await fetch(API_URL, {
-                method: "POST",
-                body: formData
-            });
-
-            if (!response.ok) {
-                throw new Error(`Erreur serveur (${response.status})`);
-            }
-
-            const data = await response.json();
-
-            // 3. Afficher le résultat selon la réponse JSON de votre API
-            const statusClass = data.est_malade ? "malade" : "saine";
-            const titre = data.est_malade ? "⚠️ Plante malade (Pyriculariose)" : "✅ Plante saine";
-
-            showResult(
-                statusClass,
-                `<strong>${titre}</strong><br>
-           Confiance : <strong>${data.confiance}%</strong><br>
-           Détail : ${data.description}`
-            );
-
-        } catch (error) {
-            showResult(
-                "error",
-                `<strong>Erreur de connexion :</strong> ${error.message}<br>
-           <small>Note : Sur le plan gratuit de Render, le serveur peut mettre ~50 secondes à se réveiller lors de la première requête.</small>`
-            );
-        } finally {
-            predictBtn.disabled = false;
-            predictBtn.textContent = "Analyser l'image";
-        }
-    });
-
-    function showResult(className, htmlContent) {
-        resultDiv.className = className;
-        resultDiv.innerHTML = htmlContent;
-        resultDiv.style.display = "block";
+      return data;
     }
-</script>
+
+    // RESULTS
+    const statusMessage = document.getElementById("statusMessage");
+    const resultCard = document.getElementById("resultCard");
+
+    function showStatus(message, type = "info") {
+      statusMessage.className = `status-message visible ${type}`;
+      statusMessage.replaceChildren();
+
+      const icon = document.createElement("i");
+      icon.setAttribute(
+        "data-lucide",
+        type === "error" ? "alert-circle" : "info"
+      );
+
+      const text = document.createElement("span");
+      text.textContent = message;
+
+      statusMessage.append(icon, text);
+      window.lucide.createIcons();
+    }
+
+    function hideStatus() {
+      statusMessage.className = "status-message";
+      statusMessage.textContent = "";
+    }
+
+    function displayResult(data) {
+      const confidence = Number(data.confiance);
+
+      if (
+        typeof data.diagnostic !== "string" ||
+        typeof data.description !== "string" ||
+        typeof data.est_malade !== "boolean" ||
+        !Number.isFinite(confidence) ||
+        confidence < 0 ||
+        confidence > 100
+      ) {
+        throw new Error("Le format de la réponse du serveur est invalide.");
+      }
+
+      const diagnosticName = document.getElementById("diagnosticName");
+      const confidenceValue = document.getElementById("confidenceValue");
+      const confidenceBar = document.getElementById("confidenceBar");
+      const confidenceTrack = document.getElementById("confidenceTrack");
+      const descriptionText = document.getElementById("descriptionText");
+      const resultStatusIcon = document.getElementById("resultStatusIcon");
+
+      const diagnosticNames = {
+        pyriculariose: "Pyriculariose détectée",
+        saine: "Feuille saine"
+      };
+
+      diagnosticName.textContent =
+        diagnosticNames[data.diagnostic] || data.diagnostic;
+
+      confidenceValue.textContent = `${confidence.toFixed(2)}%`;
+      confidenceBar.style.width = `${confidence}%`;
+      confidenceTrack.setAttribute("aria-valuenow", confidence.toFixed(2));
+
+      descriptionText.textContent = data.description;
+
+      resultStatusIcon.className = data.est_malade
+        ? "result-status-icon diseased"
+        : "result-status-icon healthy";
+
+      resultStatusIcon.replaceChildren();
+
+      const icon = document.createElement("i");
+      icon.setAttribute(
+        "data-lucide",
+        data.est_malade ? "alert-triangle" : "check-circle"
+      );
+
+      resultStatusIcon.append(icon);
+      resultCard.classList.add("visible");
+
+      window.lucide.createIcons();
+
+      resultCard.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest"
+      });
+    }
+
+    function hideResult() {
+      resultCard.classList.remove("visible");
+    }
+
+    function setLoading(isLoading) {
+      const analyzeBtn = document.getElementById("analyzeBtn");
+
+      analyzeBtn.disabled = isLoading;
+
+      if (isLoading) {
+        analyzeBtn.innerHTML = '<span class="spinner"></span> Analyse en cours...';
+      } else {
+        analyzeBtn.innerHTML =
+          '<i data-lucide="scan-search"></i> Analyze image';
+        window.lucide.createIcons();
+      }
+    }
+
+    // UPLOAD
+    const imageInput = document.getElementById("imageInput");
+    const dropZone = document.getElementById("dropZone");
+    const previewContainer = document.getElementById("previewContainer");
+    const previewImage = document.getElementById("previewImage");
+    const fileName = document.getElementById("fileName");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const removeBtn = document.getElementById("removeBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const MAX_FILE_SIZE = 10 * 1024 * 1024;
+
+    const ALLOWED_TYPES = [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ];
+
+    let selectedFile = null;
+    let previewUrl = null;
+    let isAnalyzing = false;
+
+    function clearSelection() {
+      selectedFile = null;
+
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+      }
+
+      previewImage.removeAttribute("src");
+      fileName.textContent = "";
+      imageInput.value = "";
+
+      previewContainer.classList.remove("visible");
+      analyzeBtn.disabled = true;
+
+      hideStatus();
+      hideResult();
+    }
+
+    function selectFile(file) {
+      if (!file) return;
+
+      if (isAnalyzing) {
+        showStatus(
+          "Veuillez attendre la fin de l'analyse avant de changer d'image.",
+          "info"
+        );
+        return;
+      }
+
+      hideStatus();
+      hideResult();
+
+      if (!ALLOWED_TYPES.includes(file.type)) {
+        clearSelection();
+
+        showStatus(
+          "Format non accepté. Veuillez choisir une image JPG, PNG ou WEBP.",
+          "error"
+        );
+        return;
+      }
+
+      if (file.size > MAX_FILE_SIZE) {
+        clearSelection();
+
+        showStatus(
+          "L'image est trop volumineuse. La taille maximale est de 10 MB.",
+          "error"
+        );
+        return;
+      }
+
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
+
+      selectedFile = file;
+      previewUrl = URL.createObjectURL(file);
+
+      previewImage.src = previewUrl;
+      fileName.textContent = file.name;
+
+      previewContainer.classList.add("visible");
+      analyzeBtn.disabled = false;
+
+      window.lucide.createIcons();
+    }
+
+    // File selection
+    dropZone.addEventListener("click", () => {
+      if (!isAnalyzing) imageInput.click();
+    });
+
+    dropZone.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        if (!isAnalyzing) imageInput.click();
+      }
+    });
+
+    imageInput.addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      selectFile(file);
+    });
+
+    // Drag and drop
+    dropZone.addEventListener("dragover", (event) => {
+      event.preventDefault();
+      if (!isAnalyzing) dropZone.classList.add("dragover");
+    });
+
+    dropZone.addEventListener("dragleave", () => {
+      dropZone.classList.remove("dragover");
+    });
+
+    dropZone.addEventListener("drop", (event) => {
+      event.preventDefault();
+      dropZone.classList.remove("dragover");
+
+      if (isAnalyzing) return;
+
+      const file = event.dataTransfer.files[0];
+      selectFile(file);
+    });
+
+    document.addEventListener("dragover", (event) => {
+      event.preventDefault();
+    });
+
+    document.addEventListener("drop", (event) => {
+      if (!dropZone.contains(event.target)) {
+        event.preventDefault();
+      }
+    });
+
+    removeBtn.addEventListener("click", () => {
+      if (isAnalyzing) return;
+      clearSelection();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      if (isAnalyzing) return;
+      clearSelection();
+      imageInput.click();
+    });
+
+    window.addEventListener("beforeunload", () => {
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    });
+
+    // ANALYSIS
+    async function analyzeImage() {
+      if (!selectedFile || isAnalyzing) return;
+
+      isAnalyzing = true;
+      setLoading(true);
+      hideResult();
+      hideStatus();
+
+      const controller = new AbortController();
+
+      const timeout = setTimeout(() => {
+        controller.abort();
+      }, 120000);
+
+      try {
+        showStatus(
+          "Votre image est en cours d'analyse. Veuillez patienter.",
+          "info"
+        );
+
+        const data = await sendImageToApi(
+          selectedFile,
+          controller.signal
+        );
+
+        hideStatus();
+        displayResult(data);
+
+      } catch (error) {
+        console.error("Erreur lors de l'analyse :", error);
+
+        if (error.name === "AbortError") {
+          showStatus(
+            "Le délai d'analyse est dépassé. Veuillez réessayer.",
+            "error"
+          );
+        } else if (error instanceof TypeError) {
+          showStatus(
+            "Impossible de contacter le serveur. Vérifiez votre connexion ou réessayez plus tard.",
+            "error"
+          );
+        } else {
+          showStatus(
+            error.message || "Une erreur inattendue est survenue.",
+            "error"
+          );
+        }
+
+      } finally {
+        clearTimeout(timeout);
+        isAnalyzing = false;
+        setLoading(false);
+        analyzeBtn.disabled = !selectedFile;
+      }
+    }
+
+    analyzeBtn.addEventListener("click", analyzeImage);
+
+    // Initialize icons
+    window.lucide.createIcons();
+  </script>
 
 </body>
 </html>
